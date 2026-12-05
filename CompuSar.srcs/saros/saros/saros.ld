@@ -34,17 +34,15 @@ PHDRS
 SECTIONS
 {
     .text : ALIGN(16) {
-        start.o (.text*)
         * (.text*)
     } >exe :text
     .init_array : ALIGN(4) {
         __init_array_start = .;
-        * (.init_array.00000)
-        * (.init_array*)
+        KEEP(* (SORT(.init_array*)))
         __init_array_end = .;
     } >readonly :rom
     .fini_array : ALIGN(4) {
-        * (.fini_array)
+        KEEP(* (SORT(.fini_array)))
     } >readonly :rom
 
     .got : ALIGN(4) {
@@ -75,7 +73,7 @@ SECTIONS
         * (.sbss*)
     } >mem_rw :rw
 
-    .bss : ALIGN(16) {
+    .bss (NOLOAD) : ALIGN(16) {
         * (.bss*)
     } >mem_rw :rw
 
@@ -88,11 +86,11 @@ SECTIONS
     } >mem_rw :NONE
 
     .apple2_fw : {
-        *_fw.o (.apple2_fw);
+        *(.apple2_fw);
     } > mem_8_fw :apple2_fw
 
     .apple2_rom : {
-        Apple2*_rom.o (.apple2_rom);
+        *(.apple2_rom);
     } >mem_8_rom :apple2_rom
 
     /DISCARD/ : { *(.eh_frame) *(.note.GNU-stack) }

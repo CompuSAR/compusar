@@ -89,7 +89,6 @@ bool Diskette::load(Filesystem::File &image) {
     static constexpr size_t SectorSize = 256;
 
     SD::BlockPtr blockData;
-    size_t blockSize = 0;
 
     std::unique_lock locker(loadLock);
     ejectImpl();
@@ -329,7 +328,7 @@ void Diskette::calcNewTrack( uint8_t phase, bool on ) {
     uart_send("\n");
 #endif
 
-    bool trackChanged = false;
+    bool trackChanged [[maybe_unused]] = false; // Read inside conditional code
 
     if( currentTrackX4==0 && phase==1 && on && !stepMotorPhase[0] && stepMotorPhase[2] ) {
         // Due to the head bang, we now move 3/4 of a track at once
@@ -423,6 +422,7 @@ void Diskette::calcNewTrack( uint8_t phase, bool on ) {
             break;
         case 1:
             assertWithMessage(currentTrackX4==MaxExpandedTrack, "Track position should have been different");
+            break;
         case 3:
             assertWithMessage(currentTrackX4==0, "Track position should have been different");
             break;
@@ -442,7 +442,7 @@ void Diskette::calcNewTrack( uint8_t phase, bool on ) {
 
     stepMotorPhase[phase] = on;
 
-    bool headBang = false;
+    bool headBang [[maybe_unused]] = false;     // TODO implement head-banging sounds
     if( currentTrackX4 > 0x8000 ) {
         headBang = true;
         currentTrackX4 = 0;

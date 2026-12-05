@@ -171,7 +171,7 @@ namespace {
 
         printMemOperand(addr, write);
     }
-    void oprAbsXInd(uint16_t pc, bool write) {
+    [[maybe_unused]] /* 65c02 only */ void oprAbsXInd(uint16_t pc, bool write) {
         uint16_t addr = fetch16(pc + 1);
 
         uart_send(" ($");
@@ -282,7 +282,7 @@ namespace {
 
         printMemOperand(addr, write);
     }
-    void oprZpInd(uint16_t pc, bool write) {
+    [[maybe_unused]] /* 65c02 only */ void oprZpInd(uint16_t pc, bool write) {
         uint8_t addr = fetch8(pc + 1);
 
         uart_send(" ($");

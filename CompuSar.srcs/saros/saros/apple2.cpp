@@ -160,8 +160,8 @@ void start_8bit() {
     }
     setSlotMapping(6, DISK2_fw);
 
-    constexpr size_t IO_SLOTS_ROM_BASE = 0xc100;
-    constexpr size_t IO_SHARED_ROM_BASE = 0xc800;
+    constexpr size_t IO_SLOTS_ROM_BASE [[maybe_unused]] = 0xc100;
+    constexpr size_t IO_SHARED_ROM_BASE [[maybe_unused]] = 0xc800;
     memset(ROMS_BASE + IO_SLOTS_ROM_BASE, 0xff, 256*7 + 256*8);
     memset(ROMS_BASE + IO_BASE, 0x00, 256);
 
