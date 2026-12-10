@@ -8,7 +8,7 @@ $(BUILDDIR)/Makefile:
 	mkdir -p $(BUILDDIR)
 	cmake -B $(BUILDDIR) -S $(SRCDIR)
 
-$(BUILDDIR)/saros.mcs $(BUILDDIR)/saros.mem: $(BUILDDIR)/Makefile
+$(BUILDDIR)/saros.mcs $(BUILDDIR)/saros.mem &: $(BUILDDIR)/Makefile
 	$(MAKE) -C "$(@D)" "saros_images"
 .PHONY: $(BUILDDIR)/saros.mcs $(BUILDDIR)/saros.mem
 
