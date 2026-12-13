@@ -64,14 +64,23 @@ module top
     inout   wire    [1:0]   ddr3_dqs_n,
     inout   wire    [15:0]  ddr3_dq,
 
-    output wire TMDS_clk_n,
-    output wire TMDS_clk_p,
-    output wire[2:0] TMDS_data_n,
-    output wire[2:0] TMDS_data_p,
-    output wire[0:0] HDMI_OEN,
+    // HDMI
+    output  wire            TMDS_clk_n,
+    output  wire            TMDS_clk_p,
+    output  wire    [2:0]   TMDS_data_n,
+    output  wire    [2:0]   TMDS_data_p,
+    output  wire    [0:0]   HDMI_OEN,
 
-    output wire  [7:0] numeric_segments_n,
-    output wire  [5:0] numeric_enable_n
+    // USB
+    inout   wire    [1:0]   usb_data,
+    inout   wire            usb_eesda,          // EEPROM SDA line
+    inout   wire            usb_eescl,          // EEPROM SCL line
+    output  wire            usb_busj,           // USB powered type
+    output  wire            usb_rst,
+
+    // 7 Segment display
+    output  wire    [7:0]   numeric_segments_n,
+    output  wire    [5:0]   numeric_enable_n
 );
 
 `ifdef SYNTHESIS
@@ -89,6 +98,7 @@ localparam GPIO_OUT0__DDR_RESET = 0;
 localparam GPIO_OUT0__DISPLAY32_RESET = 1;
 localparam GPIO_OUT0__DISPLAY8_RESET = 2;
 localparam GPIO_OUT0__SD_CARD_POLARITY = 3;
+localparam GPIO_OUT0__USB_HOST_RESET = 4;
 
 `ifdef SYNTHESIS
 wire spi_clk;
@@ -109,7 +119,7 @@ wire clock_feedback;
 
 wire ctrl_cpu_reset;
 
-logic bus_clock_25, bus_clock_50, bus_clock_200, bus_clock_feedback;
+logic bus_clock_25, bus_clock_50, bus_clock_200, usb_clock, bus_clock_feedback;
 
 xpm_cdc_sync_rst reset_synchronizer(
     .dest_rst(ctrl_cpu_reset),
@@ -134,6 +144,7 @@ bus_clocks bus_clocks(
     .clk_25(bus_clock_25),
     .clk_50(bus_clock_50),
     .clk_200(bus_clock_200),
+    .clk_usb(usb_clock),
     .clkfb_out(bus_clock_feedback)
 );
 
@@ -178,7 +189,8 @@ localparam UART_RECV_IRQ = 1;
 localparam VSYNC_IRQ = 2;
 localparam SD_INSERT_IRQ = 3;
 localparam SD_DATA_IDLE = 4;
-localparam FIRST_EMPTY_IRQ = 5;
+localparam USB_IDLE_IRQ = 5;
+localparam FIRST_EMPTY_IRQ = 6;
 
 wire [31:0] gp_out[GPIO_OUT_PORTS];
 
@@ -230,14 +242,15 @@ bus_width_adjust dBus_width_adjuster(
 assign ctrl_iBus_rsp_payload_error = 0;
 
 enum {
-    IO_PORT_UART,
-    IO_PORT_DDR_CTRL,
-    IO_PORT_GPIO,
-    IO_PORT_INT,
-    IO_PORT_SPI,
-    IO_PORT_DISPLAY,
-    IO_PORT_SD,
-    IO_PORT_DBG_LOGGER,
+    IO_PORT_UART,               // 0
+    IO_PORT_DDR_CTRL,           // 1
+    IO_PORT_GPIO,               // 2
+    IO_PORT_INT,                // 3
+    IO_PORT_SPI,                // 4
+    IO_PORT_DISPLAY,            // 5
+    IO_PORT_SD,                 // 6
+    IO_PORT_DBG_LOGGER,         // 7
+    IO_PORT_USB,                // 8
 
     IOPORT_NUM_PORTS
 } IO_PORTS_ASSIGNMENTS;
@@ -446,7 +459,7 @@ input_delay#(.NUM_BITS(4)) switches_delay(
     .out(buffered_switches)
 );
 
-logic sd_card_detect_debounced_n;
+logic sd_card_detect_debounced_n, sd_data_idle;
 
 debouncer#(.DEBOUNCE_CYCLES(75000), .DEFAULT_OUT(1'b1)) sd_card_detect_debouncer(
     .clock_i(ctrl_cpu_clock),
@@ -502,8 +515,6 @@ uart_ctrl#(.ClockDivider(SIM_MODE ? 10 : CTRL_CLOCK_HZ / UART_BAUD), .SimMode(SI
     .uart_rx(uart_rx)
 );
 
-logic sd_data_idle;
-
 assign irq_lines[SD_DATA_IDLE] = sd_data_idle;
 
 sd sd_ctrl(
@@ -541,6 +552,18 @@ generate
     for(i=FIRST_EMPTY_IRQ; i<32; ++i)
         assign irq_lines[i] = 1'b0;
 endgenerate
+
+usb usb(
+    .ctrl_clock_i(ctrl_cpu_clock),
+    .reset_i(gp_out[0][GPIO_OUT0__USB_HOST_RESET]),
+
+    .ctrl_bus_i(io_ports_bus[IO_PORT_USB]),
+    .ctrl_intr_o(irq_lines[USB_IDLE_IRQ]),
+
+    .usb_clock_i(usb_clock),
+    .usb_data(usb_data),
+    .usb_reset_o(usb_rst)
+);
 
 always_ff@(posedge ctrl_cpu_clock) begin
     // leds[0] <= 

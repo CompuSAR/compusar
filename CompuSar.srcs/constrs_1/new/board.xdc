@@ -100,7 +100,7 @@ set_property PACKAGE_PIN AB1 [get_ports {ddr3_dm[0]}]
 set_property IOSTANDARD SSTL15 [get_ports {ddr3_dm[1]}]
 set_property PACKAGE_PIN W2 [get_ports {ddr3_dm[1]}]
 
-############## HDMIOUT #########################
+############## HDMI OUT #########################
 set_property PACKAGE_PIN D1 [get_ports TMDS_clk_n]
 set_property IOSTANDARD TMDS_33 [get_ports TMDS_clk_n]
 
@@ -127,3 +127,17 @@ set_property IOSTANDARD TMDS_33 [get_ports {TMDS_data_p[2]}]
 
 set_property PACKAGE_PIN M6 [get_ports {HDMI_OEN[0]}]
 set_property IOSTANDARD LVCMOS33 [get_ports {HDMI_OEN[0]}]
+
+######################### USB #########################
+
+set_property IOSTANDARD LVCMOS33 [get_ports usb_*]
+
+set_property SLEW SLOW [get_ports usb_data]
+set_property DRIVE 8 [get_ports usb_data]
+set_property PACKAGE_PIN Y21 [get_ports usb_data[0]]
+set_property PACKAGE_PIN Y22 [get_ports usb_dm]
+
+set_property PACKAGE_PIN V20 [get_ports usb_eesda]
+set_property PACKAGE_PIN U20 [get_ports usb_eescl]
+set_property PACKAGE_PIN W22 [get_ports usb_busj]
+set_property PACKAGE_PIN AA20 [get_ports usb_rst]
