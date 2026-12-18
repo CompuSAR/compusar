@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<wave_config>
+   <wave_state>
+   </wave_state>
+   <db_ref_list>
+      <db_ref path="usb_sim_behav.wdb" id="1">
+         <top_modules>
+            <top_module name="glbl" />
+            <top_module name="usb_sim" />
+         </top_modules>
+      </db_ref>
+   </db_ref_list>
+   <zoom_setting>
+      <ZoomStartTime time="1,451.471 ns"></ZoomStartTime>
+      <ZoomEndTime time="2,946.472 ns"></ZoomEndTime>
+      <Cursor1Time time="2,145.799 ns"></Cursor1Time>
+   </zoom_setting>
+   <column_width_setting>
+      <NameColumnWidth column_width="220"></NameColumnWidth>
+      <ValueColumnWidth column_width="161"></ValueColumnWidth>
+   </column_width_setting>
+   <WVObjectSize size="14" />
+   <wvobject type="logic" fp_name="/usb_sim/usb_clk">
+      <obj_property name="ElementShortName">usb_clk</obj_property>
+      <obj_property name="ObjectShortName">usb_clk</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/usb_sim/usb_data_out">
+      <obj_property name="ElementShortName">usb_data_out[1:0]</obj_property>
+      <obj_property name="ObjectShortName">usb_data_out[1:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/usb_sim/usb_sender/usb_data">
+      <obj_property name="ElementShortName">usb_data[1:0]</obj_property>
+      <obj_property name="ObjectShortName">usb_data[1:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_send_reset">
+      <obj_property name="ElementShortName">usb_send_reset</obj_property>
+      <obj_property name="ObjectShortName">usb_send_reset</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_send_active_cycle">
+      <obj_property name="ElementShortName">usb_send_active_cycle</obj_property>
+      <obj_property name="ObjectShortName">usb_send_active_cycle</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_send_idle">
+      <obj_property name="ElementShortName">usb_send_idle</obj_property>
+      <obj_property name="ObjectShortName">usb_send_idle</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_send_ack">
+      <obj_property name="ElementShortName">usb_send_ack</obj_property>
+      <obj_property name="ObjectShortName">usb_send_ack</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_send_data">
+      <obj_property name="ElementShortName">usb_send_data</obj_property>
+      <obj_property name="ObjectShortName">usb_send_data</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_send_valid">
+      <obj_property name="ElementShortName">usb_send_valid</obj_property>
+      <obj_property name="ObjectShortName">usb_send_valid</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_send_low_speed">
+      <obj_property name="ElementShortName">usb_send_low_speed</obj_property>
+      <obj_property name="ObjectShortName">usb_send_low_speed</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/usb_sim/usb_sender/state">
+      <obj_property name="ElementShortName">state[2:0]</obj_property>
+      <obj_property name="ObjectShortName">state[2:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/usb_sim/usb_sender/freq_div_counter">
+      <obj_property name="ElementShortName">freq_div_counter[4:0]</obj_property>
+      <obj_property name="ObjectShortName">freq_div_counter[4:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_sender/low_speed">
+      <obj_property name="ElementShortName">low_speed</obj_property>
+      <obj_property name="ObjectShortName">low_speed</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/usb_sim/usb_sender/bit_stuffing_counter">
+      <obj_property name="ElementShortName">bit_stuffing_counter[2:0]</obj_property>
+      <obj_property name="ObjectShortName">bit_stuffing_counter[2:0]</obj_property>
+   </wvobject>
+</wave_config>
