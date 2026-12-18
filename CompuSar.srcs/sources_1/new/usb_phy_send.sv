@@ -4,16 +4,14 @@
 // Description:
 //   USB 1.1 PHY transmit path. Takes a stream of raw (un-encoded) bits and
 //   drives the D+/D- lines with:
-//     - SYNC            (KJKJKJKK) generated automatically at packet start
 //     - NRZI encoding   (0 = toggle line state, 1 = hold line state)
 //     - Bit stuffing    (a 0 is inserted after six consecutive 1s)
 //     - End-of-packet   (SE0, SE0, J) when no bit is available on a bit tick
 //
-//   Upstream supplies only the packet contents (PID, payload, CRC), NOT the
-//   SYNC.
+//   Upstream supplies the packet contents (SYNC, PID, payload, CRC)
 //
-//   For low speed (1.5 Mbit/s) swap the J and K parameters, since the
-//   polarity of idle is inverted, and pulse usb_clk_divider_i at 1.5 MHz.
+//   This is for a full speed connection, so low speed (1.5 Mbit/s) swap has the same
+//   J and K parameters.
 //
 // Handshake:
 //   A bit is consumed on a cycle where send_valid_i && send_ack_o are both 1.
@@ -28,107 +26,115 @@
 module usb_phy_send #(
     parameter logic [1:0] J   = 2'b01,  // D+ = [0], D- = [1]
     parameter logic [1:0] K   = 2'b10,
-    parameter logic [1:0] SE0 = 2'b00
+    parameter logic [1:0] SE0 = 2'b00,
+    parameter DIVIDER_HIGH    = 4,
+    parameter DIVIDER_LOW     = 8
 ) (
-    input  logic       usb_clk_i,
-    input  logic       usb_clk_divider_i,
-    // D+ is usb_data_o[0], D- is [1]
-    output logic [1:0] usb_data_o = J,   // bus idles in J
+    input               usb_clk_i,
+    input               reset_i,
+    output logic [1:0]  usb_data_o,
+    output logic        active_cycle_o,
+    output              idle_o,
 
-    input  logic       send_data_i,
-    input  logic       send_valid_i,
-    output logic       send_ack_o
+    input               send_data_i,
+    input               send_valid_i,
+    input               send_low_speed_i,
+    output logic        send_ack_o
 );
+
+localparam BIT_STUFFING_COUNTER = 6;    // USB standard defines 6 consequtive 1's as the maximum
 
 typedef enum logic [2:0] {
     IDLE,       // bus idle (J), waiting for a packet to start
-    SYNC,       // sending the remainder of SYNC
     SENDING,    // sending packet bits from upstream
     EOP_A,      // second bit time of SE0 (first was driven on entry)
-    EOP_B       // J bit time driven on entry; returns to IDLE next tick
+    EOP_B,      // J bit time driven on entry
+    EOP_C       // returns to IDLE next tick. No change in usb_data, but this moves idle_o to 0
 } state_t;
+
+logic [1:0] usb_data;
 
 state_t state = IDLE;
 
-// Number of consecutive 1s sent on the wire (including SYNC's trailing 1)
-logic [2:0] ones = 3'd0;
+logic[$clog2(DIVIDER_HIGH*DIVIDER_LOW)-1:0] freq_div_counter = 0;
+logic low_speed;
 
-// Index of the next SYNC bit to send (bits 0..6 are 0, bit 7 is 1)
-logic [2:0] sync_idx = 3'd0;
+logic[$clog2(BIT_STUFFING_COUNTER+1)-1:0] bit_stuffing_counter;
 
-// After six 1s the next bit time must carry a stuffed 0. This applies even
-// at the end of a packet (e.g. the last CRC bit being the sixth 1).
-wire stuff_now = (state == SENDING) && (ones == 3'd6);
+assign active_cycle_o = freq_div_counter==0;
+assign idle_o = state==IDLE;
 
-// Toggle J <-> K
-wire [1:0] toggled = (usb_data_o == J) ? K : J;
+always_ff@(posedge usb_clk_i) begin
+    if( reset_i ) begin
+        usb_data <= J;
+        state <= IDLE;
 
-// Only accept data when it can actually go on the line
-assign send_ack_o = usb_clk_divider_i && send_valid_i &&
-    (state == SENDING) && !stuff_now;
+        freq_div_counter <= 0;
+        bit_stuffing_counter <= BIT_STUFFING_COUNTER;
+    end else begin
+        if( state!=IDLE ) begin
+            freq_div_counter <= freq_div_counter + (low_speed ? 1 : DIVIDER_LOW);
+        end
 
-    always_ff @(posedge usb_clk_i) begin
-        // Line only changes on bit-boundary cycles
-        if (usb_clk_divider_i) begin
-            case (state)
-                IDLE: begin
-                    ones <= 3'd0;
-                    if (send_valid_i) begin
-                        // SYNC bit 0 is a 0: toggle from idle J to K
-                        usb_data_o <= K;
-                        sync_idx   <= 3'd1;
-                        state      <= SYNC;
-                end else begin
-                    usb_data_o <= J;
-                end
-            end
-
-            SYNC: begin
-                if (sync_idx == 3'd7) begin
-                    // Final SYNC bit is a 1: hold line (K)
-                    ones  <= 3'd1;
+        if( send_ack_o ) begin
+            if( send_valid_i ) begin
+                if( state==IDLE ) begin
                     state <= SENDING;
-                end else begin
-                    // SYNC bits 1..6 are 0s: toggle
-                    usb_data_o <= toggled;
-                    sync_idx   <= sync_idx + 3'd1;
+                    freq_div_counter <= (send_low_speed_i ? 1 : DIVIDER_LOW);
+                    low_speed <= send_low_speed_i;
                 end
-            end
 
-            SENDING: begin
-                if (stuff_now) begin
-                    // Stuffed 0: toggle, don't consume input
-                    usb_data_o <= toggled;
-                    ones       <= 3'd0;
-                end else if (send_valid_i) begin
-                    if (send_data_i) begin
-                        ones <= ones + 3'd1;      // 1: hold line
-                    end else begin
-                        usb_data_o <= toggled;    // 0: toggle line
-                        ones       <= 3'd0;
+                if( send_data_i ) begin
+                    bit_stuffing_counter <= bit_stuffing_counter - 1;
+                end else begin
+                    usb_data <= ~usb_data;
+                    bit_stuffing_counter <= BIT_STUFFING_COUNTER;
+                end
+            end else if( state==SENDING ) begin
+                state <= EOP_A;
+                usb_data <= SE0;      // First bit of EOP
+                bit_stuffing_counter <= BIT_STUFFING_COUNTER;
+            end
+        end
+
+        if( active_cycle_o ) begin
+            case( state )
+                SENDING: begin
+                    if( bit_stuffing_counter==0 ) begin
+                        usb_data <= ~usb_data;          // Stuffed bit
+                        bit_stuffing_counter <= BIT_STUFFING_COUNTER;
                     end
-                end else begin
-                    // No bit ready: end of packet, start SE0
-                    usb_data_o <= SE0;
-                    ones       <= 3'd0;
-                    state      <= EOP_A;
                 end
-            end
-
-            EOP_A: begin
-                // Hold SE0 for a second bit time
-                state <= EOP_B;
-            end
-
-            EOP_B: begin
-                // Drive J for one bit time, then bus is idle
-                usb_data_o <= J;
-                state      <= IDLE;
-            end
-
-            default: state <= IDLE;
-        endcase
+                EOP_A: begin
+                    state <= EOP_B;
+                    usb_data <= SE0;
+                end
+                EOP_B: begin
+                    usb_data <= J;                      // End of packet indication
+                    state <= EOP_C;
+                end
+                EOP_C: begin
+                    state <= IDLE;
+                    freq_div_counter <= 0;
+                end
+            endcase
+        end
     end
 end
 
+always_comb begin
+    send_ack_o = 1'b0;
+
+    if( state==IDLE || (state==SENDING && bit_stuffing_counter!=0) )
+        send_ack_o = 1'b1;
+
+    if( !active_cycle_o || reset_i )
+        send_ack_o = 1'b0;
+end
+
+always_comb
+    if( reset_i )
+        usb_data_o = SE0;
+    else
+        usb_data_o = usb_data;
 endmodule
