@@ -47,6 +47,22 @@ usb_phy_send usb_sender(
     .send_ack_o(usb_send_ack)
 );
 
+logic usb_recv_low_speed, usb_recv_idle, usb_recv_eop, usb_recv_error;
+logic usb_recv_bit, usb_recv_valid;
+
+usb_phy_recv usb_receiver(
+    .usb_clk_i(usb_clk),
+    .reset_i(usb_recv_reset),
+    .usb_data_i(usb_data_out),
+    .recv_low_speed_i(usb_recv_low_speed),
+    .idle_o(usb_recv_idle),
+
+    .recv_bit_o(usb_recv_bit),
+    .recv_bit_valid_o(usb_recv_valid),
+    .recv_eop_o(usb_recv_eop),
+    .recv_error_o(usb_recv_error)
+);
+
 task send_bit(input data);
     @(negedge usb_clk);
     usb_send_data = data;
@@ -85,6 +101,7 @@ task send16(input int size, input low_speed);
 
     crc_reset = 1'b1;
     usb_send_low_speed = low_speed;
+    usb_recv_low_speed = low_speed;
 
     send_sync();
     

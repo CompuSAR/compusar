@@ -15,7 +15,7 @@
 //     * Bit-clock recovery: phase counter restarts on every line-state change,
 //       the line is sampled in the middle of each bit cell
 //     * NRZI decode (no transition = 1, transition = 0)
-//     * Bit-stuff violation (7 consecutive 1s), SE1, malformed EOP -> recv_error
+//     * Bit-stuff violation (7 consecutive 1s), SE1, malformed EOP -> recv_error_o
 //     * EOP (SE0 SE0 J) -> recv_eop_o
 //
 //   Packet start:
@@ -28,7 +28,7 @@
 //   Bit stuffing:
 //     The stuffed 0 that follows six 1s is always removed (no
 //     recv_bit_valid_o pulse). Seven 1s in a row is a stuff violation and
-//     raises recv_error.
+//     raises recv_error_o.
 //
 //   Output protocol (all one-clock pulses except idle_o / recv_bit_o):
 //     idle_o            high while no packet is in progress. A falling edge
@@ -36,7 +36,7 @@
 //                       (cleanly or after an error).
 //     recv_bit_valid_o  recv_bit_o carries a new decoded bit
 //     recv_eop_o        clean EOP seen, packet complete
-//     recv_error        packet aborted. No recv_eop_o follows. The PHY stays
+//     recv_error_o      packet aborted. No recv_eop_o follows. The PHY stays
 //                       non-idle until the line has gone quiet again.
 //
 //   Notes:
@@ -63,7 +63,7 @@ module usb_phy_recv #(
     output logic        recv_bit_o,
     output logic        recv_bit_valid_o,
     output logic        recv_eop_o,
-    output logic        recv_error
+    output logic        recv_error_o
 );
 
     // ------------------------------------------------------------------
@@ -120,16 +120,16 @@ module usb_phy_recv #(
 
     // task-free helper: raise error
     `define RAISE_ERROR \
-        recv_error <= 1'b1; \
-        state      <= S_ERR; \
-        j_cnt      <= '0;   \
-        saw_se0    <= 1'b0;
+        recv_error_o <= 1'b1; \
+        state        <= S_ERR; \
+        j_cnt        <= '0;   \
+        saw_se0      <= 1'b0;
 
     always_ff @(posedge usb_clk_i) begin
         // defaults: pulses
         recv_bit_valid_o <= 1'b0;
         recv_eop_o       <= 1'b0;
-        recv_error       <= 1'b0;
+        recv_error_o     <= 1'b0;
 
         // synchroniser / timing run continuously
         sync1  <= usb_data_i;
