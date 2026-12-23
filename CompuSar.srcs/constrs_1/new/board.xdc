@@ -135,7 +135,7 @@ set_property IOSTANDARD LVCMOS33 [get_ports usb_*]
 set_property SLEW SLOW [get_ports usb_data]
 set_property DRIVE 8 [get_ports usb_data]
 set_property PACKAGE_PIN Y21 [get_ports usb_data[0]]
-set_property PACKAGE_PIN Y22 [get_ports usb_dm]
+set_property PACKAGE_PIN Y22 [get_ports usb_data[1]]
 
 set_property PACKAGE_PIN V20 [get_ports usb_eesda]
 set_property PACKAGE_PIN U20 [get_ports usb_eescl]

@@ -557,7 +557,7 @@ usb usb(
     .ctrl_clock_i(ctrl_cpu_clock),
     .reset_i(gp_out[0][GPIO_OUT0__USB_HOST_RESET]),
 
-    .ctrl_bus_i(io_ports_bus[IO_PORT_USB]),
+    .ctrl_bus(io_ports_bus[IO_PORT_USB]),
     .ctrl_intr_o(irq_lines[USB_IDLE_IRQ]),
 
     .usb_clock_i(usb_clock),

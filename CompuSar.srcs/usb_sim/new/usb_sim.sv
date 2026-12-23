@@ -23,12 +23,19 @@
 module usb_sim();
 
 logic usb_clk = 1'b0;
+logic cpu_clk = 1'b0;
 
 initial forever begin
     #20.8333    usb_clk = 1'b1;
     #20.8333    usb_clk = 1'b0;
 end
 
+initial forever begin
+    #13.3333    cpu_clk = 1'b1;
+    #13.3333    cpu_clk = 1'b0;
+end
+
+/*
 logic [1:0] usb_data_out;
 logic usb_send_reset = 1'b1;
 logic usb_send_active_cycle, usb_send_idle, usb_send_ack;
@@ -141,6 +148,58 @@ initial begin
    
     send16(4, 1'b0);
 
+end
+*/
+
+wire [1:0] usb_data;
+pullup(usb_data[0]);
+pulldown(usb_data[1]);
+logic [1:0] usb_data_drive = 2'bZ;
+assign usb_data = usb_data_drive;
+
+logic usb_reset = 1'b1;
+
+sync_bus usb_ctrl_bus();
+
+usb usb_ctrl(
+    .ctrl_clock_i(cpu_clk),
+    .reset_i(usb_reset),
+
+    .ctrl_bus(usb_ctrl_bus),
+    .ctrl_intr_o(usb_ctrl_irq),
+
+    .usb_clock_i(usb_clk),
+    .usb_data(usb_data)
+);
+
+task write_ctl(input [15:0] addr, input [31:0] data);
+    usb_ctrl_bus.req_valid <= 1'b1;
+    usb_ctrl_bus.req_write <= 1'b1;
+    usb_ctrl_bus.req_addr <= addr;
+    usb_ctrl_bus.req_data <= data;
+
+    @(posedge cpu_clk);
+    while( !usb_ctrl_bus.req_ack )
+        @(posedge cpu_clk);
+
+    usb_ctrl_bus.req_valid <= 1'b0;
+    usb_ctrl_bus.req_write <= 1'bX;
+endtask
+
+initial begin
+    usb_ctrl_bus.req_valid = 1'b0;
+
+    #10000000 usb_reset = 1'b0;
+
+    #1000;
+
+    write_ctl(0, 8'haa);
+    write_ctl(0, 8'hff);
+    write_ctl(0, 8'h00);
+    write_ctl(0, 8'h12);
+    write_ctl(0, 8'h34);
+
+    write_ctl(4, {5'bX, 11'h0f5, 10'bX, 1'b0, 1'b0, 4'b0001 });
 end
 
 endmodule
