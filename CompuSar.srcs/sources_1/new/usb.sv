@@ -109,6 +109,7 @@ localparam PID_PRE      = 4'b1100;
 
 localparam MAX_DATA_PACKET = 1023;
 localparam COMBINED_ADDR_BITS = 11;
+localparam NUM_SYNC_BITS = 8;
 
 logic [1:0] usb_data_in, usb_data_out;
 
@@ -129,7 +130,7 @@ logic send_data = 1'b0, send_low_speed, send_valid = 1'b0, send_active_cycle, se
 logic cdc_reset_usb;
 
 enum {TR_IDLE, TR_PRE, TR_SOF, TR_TOKEN, TR_DATA, TR_HANDSHAKE} transaction_state = TR_IDLE;
-enum {PK_IDLE, PK_PID1, PK_PID2, PK_CONTENT, PK_CRC, PK_POST} packet_state = PK_IDLE;
+enum {PK_IDLE, PK_SYNC, PK_PID1, PK_PID2, PK_CONTENT, PK_CRC, PK_POST} packet_state = PK_IDLE;
 logic [$clog2(MAX_DATA_PACKET)+3-1:0] stage_counter;
 enum {INPUT, OUTPUT} direction;
 
@@ -150,6 +151,19 @@ task handle_pk_idle();
 
         send_low_speed <= 1'b0;         // Either this is FS, or it's LS and we're sending the PRE at full speed.
 
+        packet_state <= PK_SYNC;
+        stage_counter <= 0;
+    end
+endtask
+
+task handle_pk_sync();
+    if( stage_counter<NUM_SYNC_BITS - 1 ) begin
+        send_data <= 1'b0;
+        send_valid <= 1'b1;
+    end else if( stage_counter<NUM_SYNC_BITS ) begin
+        send_data <= 1'b1;
+        send_valid <= 1'b1;
+    end else begin
         packet_state <= PK_PID1;
         stage_counter <= 0;
     end
@@ -228,6 +242,7 @@ always_ff@(posedge usb_clock_i) begin
 
     case( packet_state )
         PK_IDLE: handle_pk_idle();
+        PK_SYNC: handle_pk_sync();
         PK_PID1: handle_pk_pid1();
         PK_PID2: handle_pk_pid2();
         PK_CONTENT: handle_pk_content();

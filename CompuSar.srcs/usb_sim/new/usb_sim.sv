@@ -23,17 +23,19 @@
 module usb_sim();
 
 logic usb_clk = 1'b0;
+logic usb_clk_12M = 1'b0;
 logic cpu_clk = 1'b0;
 
 initial forever begin
-    #20.8333    usb_clk = 1'b1;
-    #20.8333    usb_clk = 1'b0;
+    #10.416666  usb_clk = ~usb_clk;
+    #10.416666  usb_clk = ~usb_clk;
+    #10.416666  usb_clk = ~usb_clk;
+    #10.416666  usb_clk = ~usb_clk;
+    usb_clk_12M = ~usb_clk_12M;
 end
 
-initial forever begin
-    #13.3333    cpu_clk = 1'b1;
-    #13.3333    cpu_clk = 1'b0;
-end
+initial forever
+    #6.666666   cpu_clk = ~cpu_clk;
 
 /*
 logic [1:0] usb_data_out;
@@ -156,6 +158,13 @@ pullup(usb_data[0]);
 pulldown(usb_data[1]);
 logic [1:0] usb_data_drive = 2'bZ;
 assign usb_data = usb_data_drive;
+enum logic[1:0] {
+    SE0 = 2'b00,
+    J = 2'b01,
+    K = 2'b10,
+    SE1 = 2'b11
+} usb_data_parsed;
+assign usb_data_parsed = usb_data;
 
 logic usb_reset = 1'b1;
 

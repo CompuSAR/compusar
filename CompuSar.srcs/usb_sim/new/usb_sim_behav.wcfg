@@ -12,15 +12,15 @@
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="10,001,372.805 ns"></ZoomStartTime>
-      <ZoomEndTime time="10,001,550.830 ns"></ZoomEndTime>
-      <Cursor1Time time="10,001,402.475 ns"></Cursor1Time>
+      <ZoomStartTime time="10,001,564.246 ns"></ZoomStartTime>
+      <ZoomEndTime time="10,003,071.247 ns"></ZoomEndTime>
+      <Cursor1Time time="10,002,309.647 ns"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
       <NameColumnWidth column_width="220"></NameColumnWidth>
-      <ValueColumnWidth column_width="153"></ValueColumnWidth>
+      <ValueColumnWidth column_width="149"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="26" />
+   <WVObjectSize size="34" />
    <wvobject type="logic" fp_name="/usb_sim/cpu_clk">
       <obj_property name="ElementShortName">cpu_clk</obj_property>
       <obj_property name="ObjectShortName">cpu_clk</obj_property>
@@ -71,11 +71,19 @@
       <obj_property name="ElementShortName">usb_clk</obj_property>
       <obj_property name="ObjectShortName">usb_clk</obj_property>
    </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_clk_12M">
+      <obj_property name="ElementShortName">usb_clk_12M</obj_property>
+      <obj_property name="ObjectShortName">usb_clk_12M</obj_property>
+   </wvobject>
    <wvobject type="array" fp_name="/usb_sim/usb_data">
       <obj_property name="ElementShortName">usb_data[1:0]</obj_property>
       <obj_property name="ObjectShortName">usb_data[1:0]</obj_property>
       <obj_property name="CustomSignalColor">#800080</obj_property>
       <obj_property name="UseCustomSignalColor">true</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/usb_sim/usb_data_parsed">
+      <obj_property name="ElementShortName">usb_data_parsed[1:0]</obj_property>
+      <obj_property name="ObjectShortName">usb_data_parsed[1:0]</obj_property>
    </wvobject>
    <wvobject type="array" fp_name="/usb_sim/usb_data_drive">
       <obj_property name="ElementShortName">usb_data_drive[1:0]</obj_property>
@@ -128,5 +136,31 @@
    <wvobject type="array" fp_name="/usb_sim/usb_ctrl/stage_counter">
       <obj_property name="ElementShortName">stage_counter[12:0]</obj_property>
       <obj_property name="ObjectShortName">stage_counter[12:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/send_data">
+      <obj_property name="ElementShortName">send_data</obj_property>
+      <obj_property name="ObjectShortName">send_data</obj_property>
+      <obj_property name="CustomSignalColor">#FF00FF</obj_property>
+      <obj_property name="UseCustomSignalColor">true</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/send_low_speed">
+      <obj_property name="ElementShortName">send_low_speed</obj_property>
+      <obj_property name="ObjectShortName">send_low_speed</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/send_valid">
+      <obj_property name="ElementShortName">send_valid</obj_property>
+      <obj_property name="ObjectShortName">send_valid</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/send_active_cycle">
+      <obj_property name="ElementShortName">send_active_cycle</obj_property>
+      <obj_property name="ObjectShortName">send_active_cycle</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/send_idle">
+      <obj_property name="ElementShortName">send_idle</obj_property>
+      <obj_property name="ObjectShortName">send_idle</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/send_ack">
+      <obj_property name="ElementShortName">send_ack</obj_property>
+      <obj_property name="ObjectShortName">send_ack</obj_property>
    </wvobject>
 </wave_config>
