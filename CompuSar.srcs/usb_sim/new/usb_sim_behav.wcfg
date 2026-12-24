@@ -12,9 +12,9 @@
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="10,003,162.683 ns"></ZoomStartTime>
-      <ZoomEndTime time="10,004,669.684 ns"></ZoomEndTime>
-      <Cursor1Time time="10,004,205.541 ns"></Cursor1Time>
+      <ZoomStartTime time="10,003,673.986 ns"></ZoomStartTime>
+      <ZoomEndTime time="10,006,687.987 ns"></ZoomEndTime>
+      <Cursor1Time time="10,005,518.083 ns"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
       <NameColumnWidth column_width="220"></NameColumnWidth>
@@ -24,6 +24,10 @@
    <wave_markers>
       <marker label="" time="10002497153" />
       <marker label="" time="10003413849" />
+      <marker label="" time="10003830529" />
+      <marker label="" time="10004247209" />
+      <marker label="" time="10005226407" />
+      <marker label="" time="10004893063" />
    </wave_markers>
    <wvobject type="logic" fp_name="/usb_sim/cpu_clk">
       <obj_property name="ElementShortName">cpu_clk</obj_property>

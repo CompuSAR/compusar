@@ -119,7 +119,7 @@ logic [10:0] cmd_data_size_usb;
 logic [10:0] cmd_addr_usb;
 
 logic active_lowspeed_usb, active_data_seq_usb;
-logic [3:0] active_pid_usb;
+logic [3:0] active_pid_usb, packet_pid;
 logic [10:0] active_data_size_usb;
 logic [COMBINED_ADDR_BITS-1:0] active_addr_usb;
 
@@ -139,25 +139,41 @@ logic [$clog2(MAX_DATA_PACKET)+3-1:0] stage_counter;
 enum {INPUT, OUTPUT} direction;
 
 task handle_pk_idle();
-    if( cmd_cdc_valid_usb && !cmd_cdc_ack_usb ) begin
-        active_lowspeed_usb <= cmd_lowspeed_usb;
-        active_data_size_usb <= cmd_data_size_usb;
-        active_addr_usb <= cmd_addr_usb;
-        active_data_seq_usb <= cmd_data_seq_usb;
-        active_pid_usb <= cmd_pid_usb;
+    if( !send_idle )
+        return;
 
-        cmd_cdc_ack_usb <= 1'b1;
+    case(transaction_state)
+        TR_IDLE: begin
+            if( cmd_cdc_valid_usb && !cmd_cdc_ack_usb ) begin
+                active_lowspeed_usb <= cmd_lowspeed_usb;
+                active_data_size_usb <= cmd_data_size_usb;
+                active_addr_usb <= cmd_addr_usb;
+                active_data_seq_usb <= cmd_data_seq_usb;
+                active_pid_usb <= cmd_pid_usb;
 
-        if( cmd_lowspeed_usb )
-            transaction_state <= TR_PRE;
-        else
-            transaction_state <= TR_TOKEN;
+                cmd_cdc_ack_usb <= 1'b1;
 
-        send_low_speed <= 1'b0;         // Either this is FS, or it's LS and we're sending the PRE at full speed.
+                if( cmd_lowspeed_usb ) begin
+                    transaction_state <= TR_PRE;
+                    packet_pid <= PID_PRE;
+                end else begin
+                    transaction_state <= TR_TOKEN;
+                    packet_pid <= cmd_pid_usb;
+                end
 
-        packet_state <= PK_SYNC;
-        stage_counter <= 0;
-    end
+                send_low_speed <= 1'b0;         // Either this is FS, or it's LS and we're sending the PRE at full speed.
+
+                packet_state <= PK_SYNC;
+                stage_counter <= 0;
+            end
+        end
+        TR_TOKEN: begin
+            transaction_state <= TR_DATA;
+            packet_state <= PK_SYNC;
+            stage_counter <= 0;
+            packet_pid <= active_data_seq_usb ? PID_DATA1 : PID_DATA0;
+        end
+    endcase
 endtask
 
 task handle_pk_sync();
@@ -175,7 +191,7 @@ endtask
 
 task handle_pk_pid1();
     if( stage_counter<4 ) begin
-        send_data <= active_pid_usb[stage_counter];
+        send_data <= packet_pid[stage_counter];
         send_valid <= 1'b1;
     end else begin
         packet_state <= PK_PID2;
@@ -185,7 +201,7 @@ endtask
 
 task handle_pk_pid2();
     if( stage_counter<4 ) begin
-        send_data <= ~active_pid_usb[stage_counter];
+        send_data <= ~packet_pid[stage_counter];
         send_valid <= 1'b1;
     end else begin
         stage_counter <= 0;
