@@ -203,6 +203,7 @@ endtask
 
 task handle_pk_content();
     if( direction==OUTPUT ) begin
+        send_valid <= 1'b1;
         case( transaction_state )
             TR_TOKEN: begin
                 if( stage_counter < COMBINED_ADDR_BITS )
