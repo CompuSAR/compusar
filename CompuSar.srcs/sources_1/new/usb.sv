@@ -124,7 +124,9 @@ logic [COMBINED_ADDR_BITS-1:0] active_addr_usb;
 
 logic cmd_cdc_valid_usb, cmd_cdc_ack_usb = 1'b0;
 
-logic send_data, send_low_speed, send_valid = 1'b0, send_active_cycle, send_idle, send_ack;
+logic send_data = 1'b0, send_low_speed, send_valid = 1'b0, send_active_cycle, send_idle, send_ack;
+
+logic cdc_reset_usb;
 
 enum {TR_IDLE, TR_PRE, TR_SOF, TR_TOKEN, TR_DATA, TR_HANDSHAKE} transaction_state = TR_IDLE;
 enum {PK_IDLE, PK_PID1, PK_PID2, PK_CONTENT, PK_CRC, PK_POST} packet_state = PK_IDLE;
@@ -145,6 +147,8 @@ task handle_pk_idle();
             transaction_state <= TR_PRE;
         else
             transaction_state <= TR_TOKEN;
+
+        send_low_speed <= 1'b0;         // Either this is FS, or it's LS and we're sending the PRE at full speed.
 
         packet_state <= PK_PID1;
         stage_counter <= 0;
@@ -247,7 +251,7 @@ end
 usb_phy_send send(
     .usb_clk_i(usb_clock_i),
 
-    .reset_i(1'b1), // TODO implement USB clock reset
+    .reset_i(cdc_reset_usb),
     .send_data_i(send_data),
     .send_low_speed_i(send_low_speed),
     .send_valid_i(send_valid),
@@ -297,6 +301,15 @@ xpm_cdc_handshake#(
     .src_in({cmd_pid_cpu, cmd_lowspeed_cpu, cmd_data_seq_cpu, cmd_data_size_cpu, cmd_addr_cpu}),
     .src_send(cmd_cdc_valid_cpu),
     .src_rcv(cmd_cdc_ack_cpu)
+);
+
+xpm_cdc_array_single#(
+    .WIDTH(1)
+) ctrl_usb_status_cdc(
+    .dest_clk(usb_clock_i),
+    .dest_out({cdc_reset_usb}),
+    .src_clk(ctrl_clock_i),
+    .src_in({reset_i})
 );
 
 endmodule
