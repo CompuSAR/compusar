@@ -127,10 +127,14 @@ logic cmd_cdc_valid_usb, cmd_cdc_ack_usb = 1'b0;
 
 logic send_data = 1'b0, send_low_speed, send_valid = 1'b0, send_active_cycle, send_idle, send_ack;
 
+logic [15:0] crc16_value;
+logic [4:0] crc5_value;
+logic crc16_active = 1'b0, crc5_active = 1'b0;
+
 logic cdc_reset_usb;
 
 enum {TR_IDLE, TR_PRE, TR_SOF, TR_TOKEN, TR_DATA, TR_HANDSHAKE} transaction_state = TR_IDLE;
-enum {PK_IDLE, PK_SYNC, PK_PID1, PK_PID2, PK_CONTENT, PK_CRC, PK_POST} packet_state = PK_IDLE;
+enum {PK_IDLE, PK_SYNC, PK_PID1, PK_PID2, PK_CONTENT, PK_CRC5, PK_CRC16, PK_POST} packet_state = PK_IDLE;
 logic [$clog2(MAX_DATA_PACKET)+3-1:0] stage_counter;
 enum {INPUT, OUTPUT} direction;
 
@@ -206,11 +210,13 @@ task handle_pk_content();
         send_valid <= 1'b1;
         case( transaction_state )
             TR_TOKEN: begin
-                if( stage_counter < COMBINED_ADDR_BITS )
+                if( stage_counter < COMBINED_ADDR_BITS ) begin
                     send_data <= active_addr_usb[stage_counter];
-                else begin
+                    crc5_active <= 1'b1;
+                end else begin
+                    crc5_active <= 1'b0;
                     stage_counter <= 0;
-                    packet_state <= PK_CRC;
+                    packet_state <= PK_CRC5;
                 end
             end
             TR_DATA: begin
@@ -218,7 +224,7 @@ task handle_pk_content();
                     send_data <= 1'bX;  // TODO implement FIFO pull
                 else begin
                     stage_counter <= 0;
-                    packet_state <= PK_CRC;
+                    packet_state <= PK_CRC16;
                 end
             end
         endcase
@@ -226,7 +232,24 @@ task handle_pk_content();
     end
 endtask
 
-task handle_pk_checksum();
+task handle_pk_crc5();
+    if( stage_counter < 5 ) begin
+        send_valid <= 1'b1;
+        send_data <= ~crc5_value[4-stage_counter];
+    end else begin
+        stage_counter <= 0;
+        packet_state <= PK_IDLE;
+    end
+endtask
+
+task handle_pk_crc16();
+    if( stage_counter < 16 ) begin
+        send_valid <= 1'b1;
+        send_data <= ~crc16_value[~stage_counter[3:0]];
+    end else begin
+        stage_counter <= 0;
+        packet_state <= PK_IDLE;
+    end
 endtask
 
 task handle_pk_post();
@@ -247,7 +270,8 @@ always_ff@(posedge usb_clock_i) begin
         PK_PID1: handle_pk_pid1();
         PK_PID2: handle_pk_pid2();
         PK_CONTENT: handle_pk_content();
-        PK_CRC: handle_pk_checksum();
+        PK_CRC5: handle_pk_crc5();
+        PK_CRC16: handle_pk_crc16();
         PK_POST: handle_pk_post();
     endcase
 end
@@ -278,6 +302,26 @@ usb_phy_send send(
     .usb_data_o(usb_data_out)
 );
 usb_phy_recv recv();
+
+crc#(.CRC_BITS(16), .POLYNOM(16'b1000000000000101)) crc16(
+    .clock_i(usb_clock_i),
+    .reset_i(transaction_state == TR_IDLE),
+    .bit_valid_i(send_valid && send_ack && crc16_active),
+    .bit_i(send_data),
+    .init_value_i(16'hffff),
+
+    .crc_o(crc16_value)
+);
+
+crc#(.CRC_BITS(5), .POLYNOM(5'b00101)) crc5(
+    .clock_i(usb_clock_i),
+    .reset_i(transaction_state == TR_IDLE),
+    .bit_valid_i(send_valid && send_ack && crc5_active),
+    .bit_i(send_data),
+    .init_value_i(5'b11111),
+
+    .crc_o(crc5_value)
+);
 
 IOBUF usb_data_plus( .O(usb_data_in[0]), .I(usb_data_out[0]), .IO(usb_data[0]), .T(send_idle) );
 IOBUF usb_data_minus( .O(usb_data_in[1]), .I(usb_data_out[1]), .IO(usb_data[1]), .T(send_idle) );

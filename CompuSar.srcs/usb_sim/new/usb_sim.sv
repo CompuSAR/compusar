@@ -208,7 +208,7 @@ initial begin
     write_ctl(0, 8'h12);
     write_ctl(0, 8'h34);
 
-    write_ctl(4, {5'bX, 11'h0f5, 10'bX, 1'b0, 1'b0, 4'b0001 });
+    write_ctl(4, {5'bX, 11'h0f6, 10'bX, 1'b0, 1'b0, 4'b0001 });
 end
 
 endmodule
