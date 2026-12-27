@@ -155,8 +155,7 @@ enum {PK_IDLE, PK_SYNC, PK_PID1, PK_PID2, PK_CONTENT, PK_CRC5, PK_CRC16, PK_POST
 localparam STAGE_COUNTER_BITS = $clog2(MAX_DATA_PACKET)+3;
 logic [STAGE_COUNTER_BITS-1:0] stage_counter;
 
-logic [7:0] active_byte, cdc_out_byte_usb;
-logic cdc_out_byte_read = 1'b0, active_byte_valid = 1'b0, cdc_out_byte_read_done = 1'b0;
+logic [7:0] cdc_out_byte_usb;
 
 enum {INPUT, OUTPUT} direction;
 
@@ -246,16 +245,6 @@ endtask
 
 task handle_pk_content();
     if( direction==OUTPUT ) begin
-        cdc_out_byte_read_done <= cdc_out_byte_read;
-
-        if( !active_byte_valid )
-            cdc_out_byte_read <= 1'b1;
-
-        if( cdc_out_byte_read_done ) begin
-            active_byte_valid <= 1'b1;
-            active_byte <= cdc_out_byte_usb;
-        end
-
         send_valid <= 1'b1;
         case( transaction_state )
             TR_TOKEN: begin
@@ -270,11 +259,7 @@ task handle_pk_content();
             end
             TR_DATA: begin
                 if( stage_counter < {active_data_size_usb, 3'b000} )
-                    if( active_byte_valid ) begin
-                        send_data <= active_byte[stage_counter[2:0]];
-                    end else begin
-                        // TODO set buffer underrun error. Should never happen
-                    end
+                    send_data <= cdc_out_byte_usb[stage_counter[2:0]];
                 else begin
                     stage_counter <= 0;
                     packet_state <= PK_CRC16;
@@ -315,12 +300,7 @@ always_ff@(posedge usb_clock_i) begin
     if( send_valid && send_ack ) begin
         stage_counter <= stage_counter+1;
         send_valid <= 1'b0;
-
-        if( stage_counter[2:0]==3'b111 )
-            active_byte_valid <= 1'b0;
     end
-
-    cdc_out_byte_read <= 1'b0;
 
     case( packet_state )
         PK_IDLE: handle_pk_idle();
@@ -420,7 +400,7 @@ usb_data_buffer cdc_buffer_out(
     .clkb(usb_clock_i),
     .addrb({active_cmd_seq_usb, stage_counter[STAGE_COUNTER_BITS-1:3]}),
     .doutb(cdc_out_byte_usb),
-    .enb(cdc_out_byte_read)
+    .enb(transaction_state == TR_DATA)
 );
 
 endmodule
