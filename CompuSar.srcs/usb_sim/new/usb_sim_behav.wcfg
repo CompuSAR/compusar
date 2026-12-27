@@ -7,27 +7,21 @@
          <top_modules>
             <top_module name="glbl" />
             <top_module name="usb_sim" />
-            <top_module name="vcomponents" />
          </top_modules>
       </db_ref>
    </db_ref_list>
    <zoom_setting>
-      <ZoomStartTime time="10,003,673.986 ns"></ZoomStartTime>
-      <ZoomEndTime time="10,006,687.987 ns"></ZoomEndTime>
-      <Cursor1Time time="10,005,518.083 ns"></Cursor1Time>
+      <ZoomStartTime time="10,002,325.489 ns"></ZoomStartTime>
+      <ZoomEndTime time="10,003,834.490 ns"></ZoomEndTime>
+      <Cursor1Time time="10,002,538.821 ns"></Cursor1Time>
    </zoom_setting>
    <column_width_setting>
       <NameColumnWidth column_width="220"></NameColumnWidth>
-      <ValueColumnWidth column_width="149"></ValueColumnWidth>
+      <ValueColumnWidth column_width="145"></ValueColumnWidth>
    </column_width_setting>
-   <WVObjectSize size="39" />
+   <WVObjectSize size="53" />
    <wave_markers>
-      <marker label="" time="10002497153" />
-      <marker label="" time="10003413849" />
-      <marker label="" time="10003830529" />
-      <marker label="" time="10004247209" />
-      <marker label="" time="10005226407" />
-      <marker label="" time="10004893063" />
+      <marker label="" time="10002538821" />
    </wave_markers>
    <wvobject type="logic" fp_name="/usb_sim/cpu_clk">
       <obj_property name="ElementShortName">cpu_clk</obj_property>
@@ -113,6 +107,54 @@
       <obj_property name="ElementShortName">cmd_cdc_ack_usb</obj_property>
       <obj_property name="ObjectShortName">cmd_cdc_ack_usb</obj_property>
    </wvobject>
+   <wvobject type="array" fp_name="/usb_sim/usb_ctrl/cmd_data_size_cpu">
+      <obj_property name="ElementShortName">cmd_data_size_cpu[9:0]</obj_property>
+      <obj_property name="ObjectShortName">cmd_data_size_cpu[9:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/usb_sim/usb_ctrl/cmd_data_size_usb">
+      <obj_property name="ElementShortName">cmd_data_size_usb[9:0]</obj_property>
+      <obj_property name="ObjectShortName">cmd_data_size_usb[9:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/cdc_out_byte_write">
+      <obj_property name="ElementShortName">cdc_out_byte_write</obj_property>
+      <obj_property name="ObjectShortName">cdc_out_byte_write</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/usb_sim/usb_ctrl/cdc_out_addr_cpu">
+      <obj_property name="ElementShortName">cdc_out_addr_cpu[10:0]</obj_property>
+      <obj_property name="ObjectShortName">cdc_out_addr_cpu[10:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/usb_sim/usb_ctrl/cdc_out_byte_cpu">
+      <obj_property name="ElementShortName">cdc_out_byte_cpu[7:0]</obj_property>
+      <obj_property name="ObjectShortName">cdc_out_byte_cpu[7:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/usb_sim/usb_ctrl/cdc_out_byte_usb">
+      <obj_property name="ElementShortName">cdc_out_byte_usb[7:0]</obj_property>
+      <obj_property name="ObjectShortName">cdc_out_byte_usb[7:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/usb_sim/usb_ctrl/cdc_buffer_out/addrb">
+      <obj_property name="ElementShortName">addrb[10:0]</obj_property>
+      <obj_property name="ObjectShortName">addrb[10:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/cdc_out_byte_read">
+      <obj_property name="ElementShortName">cdc_out_byte_read</obj_property>
+      <obj_property name="ObjectShortName">cdc_out_byte_read</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/cdc_out_byte_read_done">
+      <obj_property name="ElementShortName">cdc_out_byte_read_done</obj_property>
+      <obj_property name="ObjectShortName">cdc_out_byte_read_done</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/cmd_data_seq_cpu">
+      <obj_property name="ElementShortName">cmd_data_seq_cpu</obj_property>
+      <obj_property name="ObjectShortName">cmd_data_seq_cpu</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/cmd_data_seq_usb">
+      <obj_property name="ElementShortName">cmd_data_seq_usb</obj_property>
+      <obj_property name="ObjectShortName">cmd_data_seq_usb</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/active_cmd_seq_usb">
+      <obj_property name="ElementShortName">active_cmd_seq_usb</obj_property>
+      <obj_property name="ObjectShortName">active_cmd_seq_usb</obj_property>
+   </wvobject>
    <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/active_lowspeed_usb">
       <obj_property name="ElementShortName">active_lowspeed_usb</obj_property>
       <obj_property name="ObjectShortName">active_lowspeed_usb</obj_property>
@@ -148,6 +190,14 @@
    <wvobject type="array" fp_name="/usb_sim/usb_ctrl/stage_counter">
       <obj_property name="ElementShortName">stage_counter[12:0]</obj_property>
       <obj_property name="ObjectShortName">stage_counter[12:0]</obj_property>
+   </wvobject>
+   <wvobject type="array" fp_name="/usb_sim/usb_ctrl/active_byte">
+      <obj_property name="ElementShortName">active_byte[7:0]</obj_property>
+      <obj_property name="ObjectShortName">active_byte[7:0]</obj_property>
+   </wvobject>
+   <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/active_byte_valid">
+      <obj_property name="ElementShortName">active_byte_valid</obj_property>
+      <obj_property name="ObjectShortName">active_byte_valid</obj_property>
    </wvobject>
    <wvobject type="logic" fp_name="/usb_sim/usb_ctrl/crc5_active">
       <obj_property name="ElementShortName">crc5_active</obj_property>
