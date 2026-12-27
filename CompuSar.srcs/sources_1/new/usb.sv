@@ -145,7 +145,7 @@ logic send_data = 1'b0, send_low_speed, send_valid = 1'b0, send_active_cycle, se
 
 logic [15:0] crc16_value;
 logic [4:0] crc5_value;
-logic crc16_active = 1'b0, crc5_active = 1'b0;
+logic crc5_active = 1'b0;
 
 logic cdc_reset_usb;
 
@@ -277,6 +277,7 @@ task handle_pk_crc5();
     end else begin
         stage_counter <= 0;
         packet_state <= PK_IDLE;
+        send_valid <= 1'b0;
     end
 endtask
 
@@ -287,6 +288,7 @@ task handle_pk_crc16();
     end else begin
         stage_counter <= 0;
         packet_state <= PK_IDLE;
+        send_valid <= 1'b0;
     end
 endtask
 
@@ -343,8 +345,8 @@ usb_phy_recv recv();
 
 crc#(.CRC_BITS(16), .POLYNOM(16'b1000000000000101)) crc16(
     .clock_i(usb_clock_i),
-    .reset_i(transaction_state == TR_IDLE),
-    .bit_valid_i(send_valid && send_ack && crc16_active),
+    .reset_i(packet_state == PK_IDLE),
+    .bit_valid_i(send_valid && send_ack && packet_state == PK_CONTENT),
     .bit_i(send_data),
     .init_value_i(16'hffff),
 
@@ -353,7 +355,7 @@ crc#(.CRC_BITS(16), .POLYNOM(16'b1000000000000101)) crc16(
 
 crc#(.CRC_BITS(5), .POLYNOM(5'b00101)) crc5(
     .clock_i(usb_clock_i),
-    .reset_i(transaction_state == TR_IDLE),
+    .reset_i(packet_state == TR_IDLE),
     .bit_valid_i(send_valid && send_ack && crc5_active),
     .bit_i(send_data),
     .init_value_i(5'b11111),
