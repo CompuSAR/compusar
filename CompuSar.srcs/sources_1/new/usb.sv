@@ -195,6 +195,12 @@ task handle_pk_idle();
             stage_counter <= 0;
             packet_pid <= active_data_seq_usb ? PID_DATA1 : PID_DATA0;
         end
+        TR_DATA: begin
+            transaction_state <= TR_HANDSHAKE;
+            packet_state <= PK_SYNC;
+            stage_counter <= 0;
+            packet_pid <= PID_ACK;
+        end
     endcase
 endtask
 
@@ -323,8 +329,8 @@ always_comb begin
         TR_PRE: direction = OUTPUT;
         TR_SOF: direction = OUTPUT;
         TR_TOKEN: direction = OUTPUT;
-        TR_DATA: if( active_pid_usb==PID_OUT ) direction = OUTPUT;
-        TR_HANDSHAKE: if( active_pid_usb!=PID_IN ) direction = OUTPUT;
+        TR_DATA: if( active_pid_usb!=PID_OUT ) direction = OUTPUT;
+        TR_HANDSHAKE: if( active_pid_usb==PID_IN ) direction = OUTPUT;
     endcase
 end
 
